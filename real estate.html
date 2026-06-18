@@ -1,0 +1,255 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Estate Lens Portal</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="real estate.css" />
+  </head>
+  <body>
+    <div class="app-shell">
+      <header class="topbar">
+        <a class="brand" href="#" aria-label="Estate Lens home">
+          <span class="brand-mark">EL</span>
+          <span>
+            <strong>Estate Lens</strong>
+            <small>Google-ready property intelligence</small>
+          </span>
+        </a>
+
+        <nav class="topnav" aria-label="Primary">
+          <a href="#listings">Listings</a>
+          <a href="#map-panel">Map</a>
+          <a href="#insights">Insights</a>
+          <a href="#lead-form">Contact</a>
+        </nav>
+
+        <button class="icon-button" id="themeToggle" type="button" aria-label="Toggle dark mode" title="Toggle dark mode">
+          <span aria-hidden="true">◐</span>
+        </button>
+      </header>
+
+      <main>
+        <section class="hero">
+          <div class="hero-copy">
+            <p class="eyebrow">Real estate listing portal</p>
+            <h1>Find homes by price, location, commute, and neighborhood value.</h1>
+            <p class="hero-text">
+              Search property listings, compare price-per-area heat zones, inspect nearby amenities,
+              and review neighborhood overlays from one interactive workspace.
+            </p>
+            <div class="hero-actions">
+              <a class="primary-action" href="#searchPanel">Start searching</a>
+              <a class="secondary-action" href="#googleSetup">Connect Google API</a>
+            </div>
+          </div>
+
+          <div class="market-snapshot" aria-label="Market snapshot">
+            <div>
+              <span class="metric-value" id="totalListings">0</span>
+              <span class="metric-label">Active listings</span>
+            </div>
+            <div>
+              <span class="metric-value" id="avgPpsf">0</span>
+              <span class="metric-label">Avg price / sq ft</span>
+            </div>
+            <div>
+              <span class="metric-value" id="matchCount">0</span>
+              <span class="metric-label">Matching homes</span>
+            </div>
+          </div>
+        </section>
+
+        <section class="workspace" id="searchPanel">
+          <aside class="filters" aria-label="Search filters">
+            <div class="panel-heading">
+              <p class="eyebrow">Search controls</p>
+              <h2>Refine listings</h2>
+            </div>
+
+            <label class="field">
+              <span>Location</span>
+              <input id="locationInput" type="search" placeholder="Try Gurgaon, Bandra, Whitefield" autocomplete="off" />
+            </label>
+
+            <div class="range-grid">
+              <label class="field">
+                <span>Min price</span>
+                <select id="minPrice">
+                  <option value="0">Any</option>
+                  <option value="7500000">₹75L</option>
+                  <option value="15000000">₹1.5Cr</option>
+                  <option value="25000000">₹2.5Cr</option>
+                  <option value="40000000">₹4Cr</option>
+                </select>
+              </label>
+              <label class="field">
+                <span>Max price</span>
+                <select id="maxPrice">
+                  <option value="999999999">Any</option>
+                  <option value="15000000">₹1.5Cr</option>
+                  <option value="25000000">₹2.5Cr</option>
+                  <option value="40000000">₹4Cr</option>
+                  <option value="75000000">₹7.5Cr</option>
+                </select>
+              </label>
+            </div>
+            
+            <div class="range-grid">
+              <label class="field">
+                <span>Beds</span>
+                <select id="beds">
+                  <option value="0">Any</option>
+                  <option value="2">2+</option>
+                  <option value="3">3+</option>
+                  <option value="4">4+</option>
+                </select>
+              </label>
+              <label class="field">
+                <span>Property type</span>
+                <select id="propertyType">
+                  <option value="all">All</option>
+                  <option value="Apartment">Apartment</option>
+                  <option value="Villa">Villa</option>
+                  <option value="Penthouse">Penthouse</option>
+                  <option value="Plot">Plot</option>
+                </select>
+              </label>
+            </div>
+
+            <label class="field">
+              <span>Minimum amenity score</span>
+              <input id="amenityScore" type="range" min="50" max="100" value="70" step="5" />
+              <output id="amenityScoreValue">70+</output>
+            </label>
+
+            <fieldset class="toggle-group">
+              <legend>Map overlays</legend>
+              <label><input type="checkbox" id="heatToggle" checked /> Price heat map</label>
+              <label><input type="checkbox" id="amenityToggle" checked /> Nearby amenities</label>
+              <label><input type="checkbox" id="schoolsToggle" /> School catchment</label>
+              <label><input type="checkbox" id="transitToggle" /> Transit corridors</label>
+            </fieldset>
+
+            <button class="primary-action full" id="resetFilters" type="button">Reset filters</button>
+          </aside>
+
+          <section class="map-panel" id="map-panel" aria-label="Interactive map">
+            <div class="map-toolbar">
+              <div>
+                <p class="eyebrow">Interactive search</p>
+                <h2>Listings near amenities</h2>
+              </div>
+              <div class="map-actions">
+                <button class="chip active" data-map-mode="buy" type="button">Buy</button>
+                <button class="chip" data-map-mode="rent" type="button">Rent</button>
+                <button class="chip" data-map-mode="invest" type="button">Invest</button>
+              </div>
+            </div>
+
+            <div id="mapCanvas" class="map-canvas" role="img" aria-label="Property map with listing pins and overlays">
+              <canvas id="fallbackMap" width="1100" height="700"></canvas>
+              <div id="googleMap"></div>
+              <div class="map-status" id="mapStatus">Fallback map active. Add a Google Maps API key to use live maps and Places search.</div>
+            </div>
+
+            <div class="google-setup" id="googleSetup">
+              <label class="field">
+                <span>Google Maps JavaScript API key</span>
+                <input id="googleApiKey" type="password" placeholder="Paste key for Maps + Places + Heatmap" />
+              </label>
+              <button class="secondary-action" id="loadGoogleMap" type="button">Load Google Maps</button>
+            </div>
+          </section>
+        </section>
+
+        <section class="content-grid">
+          <section class="listings" id="listings">
+            <div class="section-header">
+              <div>
+                <p class="eyebrow">Matched homes</p>
+                <h2>Featured listings</h2>
+              </div>
+              <select id="sortListings" aria-label="Sort listings">
+                <option value="recommended">Recommended</option>
+                <option value="priceAsc">Price: low to high</option>
+                <option value="priceDesc">Price: high to low</option>
+                <option value="ppsfAsc">Price / sq ft</option>
+                <option value="amenitiesDesc">Amenity score</option>
+              </select>
+            </div>
+            <div class="listing-grid" id="listingGrid"></div>
+          </section>
+          
+          <aside class="insights" id="insights">
+            <div class="panel-heading">
+              <p class="eyebrow">Neighborhood overlays</p>
+              <h2>Area intelligence</h2>
+            </div>
+            <div id="neighborhoodPanel" class="neighborhood-panel"></div>
+            <div class="calculator">
+              <h3>Affordability quick check</h3>
+              <label class="field">
+                <span>Down payment</span>
+                <input id="downPayment" type="number" min="0" value="2500000" />
+              </label>
+              <label class="field">
+                <span>Interest rate (%)</span>
+                <input id="interestRate" type="number" min="1" max="20" step="0.1" value="8.5" />
+              </label>
+              <p class="emi-result" id="emiResult">Select a listing to estimate EMI.</p>
+            </div>
+          </aside>
+        </section>
+
+        <section class="lead-section" id="lead-form">
+          <div>
+            <p class="eyebrow">Agent workflow</p>
+            <h2>Capture buyer intent</h2>
+            <p>Saved leads stay in this browser with the buyer’s preferred listing, area, and budget.</p>
+          </div>
+          <form class="lead-form" id="leadForm">
+            <label class="field">
+              <span>Name</span>
+              <input id="leadName" required placeholder="Client name" />
+            </label>
+            <label class="field">
+              <span>Phone or email</span>
+              <input id="leadContact" required placeholder="+91 or email" />
+            </label>
+            <label class="field">
+              <span>Notes</span>
+              <textarea id="leadNotes" rows="3" placeholder="Preferred area, budget, timeline"></textarea>
+            </label>
+            <button class="primary-action full" type="submit">Save lead</button>
+          </form>
+          <div class="saved-leads" id="savedLeads" aria-live="polite"></div>
+        </section>
+      </main>
+    </div>
+
+    <template id="listingTemplate">
+      <article class="listing-card">
+        <button class="save-button" type="button" aria-label="Save listing">☆</button>
+        <div class="listing-media"></div>
+        <div class="listing-body">
+          <div class="listing-title-row">
+            <h3></h3>
+            <span class="tag"></span>
+          </div>
+          <p class="listing-location"></p>
+          <div class="listing-stats"></div>
+          <div class="listing-footer">
+            <strong class="listing-price"></strong>
+            <button class="secondary-action small" type="button">View on map</button>
+          </div>
+        </div>
+      </article>
+    </template>
+
+    <script src="real estate (1).js"></script>
+  </body>
+</html>
